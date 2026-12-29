@@ -11,7 +11,7 @@ h1{color:#d92b2b;margin:0 0 16px}.card{background:#fff;border-radius:16px;paddin
 input,textarea,button,select{font:inherit;font-size:16px;width:100%;padding:12px;margin:5px 0;border-radius:12px;border:1px solid #ddd;background:#fff;color:#1c1c1e}
 button{background:#d92b2b;color:#fff;border:0;font-weight:600}button.alt{background:#eee;color:#1c1c1e}
 nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid #ddd;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
-nav button{background:none;color:#777;font-size:13px;margin:0}nav button.on{color:#d92b2b}
+nav button{background:none;color:#777;font-size:11px;padding:8px 0;margin:0}nav button.on{color:#d92b2b}
 canvas{width:100%;border-radius:12px}.row{display:flex;gap:8px;align-items:center}small{color:#777}
 img.v{width:110px;border-radius:8px}p{white-space:pre-wrap;margin:4px 0;overflow-wrap:anywhere}
 </style></head><body><main id="app"></main><nav id="nav" hidden></nav>
@@ -48,12 +48,12 @@ function auth(reg){
     user=n;save('yt_session',n);tab=reg?'channels':'ideas';start();
   };
 }
-const tabs={ideas:'💡 Nápady',thumb:'🖼️ Náhledovka',stats:'📊 Statistiky',channels:'📺 Kanály'};
+const tabs={ideas:'💡 Nápady',thumb:'🖼️ Náhledovka',stats:'📊 Statistiky',gemini:'✨ Gemini',channels:'📺 Kanály'};
 function show(t){
   tab=t;
   $('#nav').innerHTML=Object.entries(tabs).map(([k,v])=>`<button data-t="${k}" class="${k==t?'on':''}">${v}</button>`).join('');
   document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>show(b.dataset.t));
-  ({ideas,thumb,stats,channels})[t]();
+  ({ideas,thumb,stats,gemini,channels})[t]();
 }
 function list(key,render){
   $('#list').innerHTML=data[key].map((x,i)=>`<div class="card">${render(x)}<button class="alt" data-del="${i}">Smazat</button></div>`).join('');
@@ -96,6 +96,16 @@ async function stats(){
       el.innerHTML=html;
     }catch(e){el.textContent=c+': '+e.message}
   }
+}
+function gemini(){
+  $('#app').innerHTML=`<h1>Gemini</h1><div class="card"><textarea id="q" rows="3" placeholder="Jakou náhledovku chceš?"></textarea>
+  <button id="open">Zkopírovat a otevřít Gemini</button>
+  <p><small>V Gemini vlož text, nech si udělat obrázek a ulož ho do fotek. Pak ho nahraj v záložce Náhledovka.</small></p></div>`;
+  $('#open').onclick=()=>{
+    const q=$('#q').value.trim();
+    if(q)navigator.clipboard?.writeText('Vytvoř náhledovku na YouTube ve formátu 16:9: '+q).catch(()=>{});
+    window.open('https://gemini.google.com/app','_blank');
+  };
 }
 let photo=null;
 function thumb(){
